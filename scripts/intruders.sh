@@ -7,6 +7,11 @@ if [ -z "$BASE" ]; then
     exit 1
 fi
 
+if ! git merge-base --is-ancestor "$BASE" HEAD; then
+    echo "$BASE is missing or is not an ancestor of HEAD" >&2
+    exit 1
+fi
+
 TEAM_EMAILS='brian.chan@liferay.com|istvan.dezsi@liferay.com|jorge.avalos@liferay.com|jorge.diaz@liferay.com|luis.ortiz@liferay.com|mariano.alvaro@liferay.com'
 
 COMPANY_THREAD_LOCAL_PATTERNS=(
