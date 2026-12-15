@@ -10,6 +10,10 @@ After syncing, it runs [`scripts/intruders.sh`](scripts/intruders.sh) against th
 - **Intruders:** commits by people outside the team that touch modules owned by `@liferay-database-infra` in [`.github/CODEOWNERS`](https://github.com/liferay/liferay-portal/blob/master/.github/CODEOWNERS).
 - **`CompanyThreadLocal` usages:** commits that add or remove calls to `CompanyThreadLocal.set*`, `CompanyThreadLocal.lock`, or `CompanyThreadLocal.forEach` anywhere in the repo (test files are excluded).
 
+The last checked commit is saved in [`state/liferay-portal/master`](state/liferay-portal/master), and each run starts from it. Syncing the fork manually is safe: those commits are still checked in the next run. The file is only updated after the check succeeds, so a failed run is retried from the same commit.
+
+If that file is missing, empty, or has a commit that is not in the history of the fork's `master`, the run starts from the fork's `master` as it was before syncing, and the issue includes a warning because earlier commits may have been skipped.
+
 ## Configuration
 
 *(using the `liferay-database-infra` user)*
