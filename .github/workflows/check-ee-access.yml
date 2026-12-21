@@ -1,0 +1,42 @@
+name: Check liferay-portal-ee access
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check what the PAT secret can access
+        run: |
+          # Print only OK / FAIL lines: nothing from liferay-portal-ee may reach this public log.
+
+          FAILED=0
+
+          check() {
+            if "${@:2}" > /dev/null 2>&1; then
+              echo "OK    $1"
+            else
+              echo "FAIL  $1"
+              FAILED=1
+            fi
+          }
+
+          HEADERS=$(gh api --include user 2>/dev/null | tr -d '\r')
+          LOGIN=$(gh api user --jq .login 2>/dev/null) || LOGIN="(unknown)"
+          echo "Token owner:   $LOGIN"
+          echo "Token scopes:  $(echo "$HEADERS" | sed -n 's/^[Xx]-[Oo][Aa]uth-[Ss]copes: //p')"
+          echo "Token expires: $(echo "$HEADERS" | sed -n 's/^[Gg]ithub-[Aa]uthentication-[Tt]oken-[Ee]xpiration: //p')"
+
+          check "read liferay-database-infra/liferay-portal-ee" gh api repos/liferay-database-infra/liferay-portal-ee
+          check "push to liferay-database-infra/liferay-portal-ee" test "$(gh api repos/liferay-database-infra/liferay-portal-ee --jq .permissions.push 2>/dev/null)" = true
+          check "read liferay/liferay-portal-ee" gh api repos/liferay/liferay-portal-ee
+          check "list liferay/liferay-portal-ee branches" gh api "repos/liferay/liferay-portal-ee/branches?per_page=1"
+          check "git ls-remote liferay/liferay-portal-ee" git ls-remote --exit-code "https://x-access-token:${GH_TOKEN}@github.com/liferay/liferay-portal-ee" refs/heads/master
+
+          exit $FAILED
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
