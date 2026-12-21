@@ -3,7 +3,7 @@ name: Sync liferay-portal fork
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *" 
+    - cron: "18 * * * *"
 
 concurrency:
   group: sync-liferay-portal
